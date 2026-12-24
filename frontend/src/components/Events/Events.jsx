@@ -10,8 +10,8 @@ const Events = () => {
     <div className="relative w-full min-h-screen overflow-hidden">
       <AnimatedBlurBackground />
 
-      <section className="w-full max-w-[1400px] section-shell relative z-10 pt-28 md:pt-44 pb-10 md:pb-14">
-        <div className="flex flex-col lg:flex-row items-center justify-center gap-8 xl:gap-12">
+      <section className="w-full section-shell relative z-10 pt-28 md:pt-44 pb-10 md:pb-14">
+        <div className="grid grid-cols-1 lg:grid-cols-2 items-center gap-8 xl:gap-12">
           <div className="flex-1 w-full mx-auto flex flex-col items-center text-center" data-aos="fade-up">
             <div className="w-full max-w-[42rem] mx-auto flex flex-col items-center text-center">
               <p className="inline-block w-fit mt-2 md:mt-0 mb-5 px-4 py-1 rounded-full bg-primary-light text-primary text-sm md:text-base font-semibold tracking-wide max-w-full text-center leading-tight">
@@ -39,7 +39,7 @@ const Events = () => {
             </a>
           </div>
 
-          <div className="flex-1 flex items-center justify-center mt-6 lg:mt-0" data-aos="zoom-out" data-aos-delay="200">
+          <div className="min-w-0 flex items-center justify-center mt-6 lg:mt-0" data-aos="zoom-out" data-aos-delay="200">
             <img
               src={EvengLog}
               alt="Cursos cardiometabólicos"
@@ -50,7 +50,7 @@ const Events = () => {
         </div>
       </section>
 
-      <StatsBar overlay={false} />
+      <StatsBar />
 
       <div>
         <NextEvents hideAllEventsButton={true} />

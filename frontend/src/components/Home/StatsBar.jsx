@@ -1,36 +1,31 @@
 import React from "react";
 
-const StatsBar = ({ overlay = true }) => {
+const StatsBar = () => {
   return (
-    <div>
-      <div
-        className={`w-full flex justify-center items-center ${overlay ? 'lg:absolute lg:left-0 lg:bottom-[-70px]' : ''} pb-1 mt-6 sm:mt-8 lg:mt-0 px-4 z-10`}
-        data-aos="fade-up"
-      >
-        <div className="stats-shell flex flex-col md:flex-row flex-wrap gap-6 md:gap-8 rounded-2xl md:rounded-full px-4 md:px-10 py-6 md:py-3 w-full md:w-[90vw] max-w-4xl items-center backdrop-blur-sm">
-          <div className="w-full md:flex-1 flex flex-col items-center text-white">
-            <span className="text-7xl md:text-6xl font-bold leading-none">+25</span>
-            <div className="text-base md:text-sm mt-1 md:mt-3 font-semibold text-center text-white/82 pl-6 md:pl-0">
-              años de
-              <br />
-              trayectoria
-            </div>
+    <div className="section-shell relative z-10" data-aos="fade-up">
+      <div className="stats-shell grid grid-cols-1 md:grid-cols-3 gap-6 rounded-2xl md:rounded-full px-4 md:px-10 py-6 md:py-3 mx-auto max-w-7xl items-center backdrop-blur-sm">
+        <div className="flex flex-col items-center text-white">
+          <span className="text-7xl md:text-6xl font-bold leading-none">+25</span>
+          <div className="text-base md:text-sm mt-1 md:mt-3 font-semibold text-center text-white/82">
+            años de
+            <br />
+            trayectoria
           </div>
-          <div className="w-full md:flex-1 flex flex-col items-center text-white">
-            <span className="text-7xl md:text-6xl font-bold leading-none">+150</span>
-            <div className="text-base md:text-sm mt-1 md:mt-3 font-semibold text-center text-white/82 pl-6 md:pl-0">
-              profesionales
-              <br />
-              capacitados
-            </div>
+        </div>
+        <div className="flex flex-col items-center text-white">
+          <span className="text-7xl md:text-6xl font-bold leading-none">+150</span>
+          <div className="text-base md:text-sm mt-1 md:mt-3 font-semibold text-center text-white/82">
+            profesionales
+            <br />
+            capacitados
           </div>
-          <div className="w-full md:flex-1 flex flex-col items-center text-white">
-            <span className="text-7xl md:text-6xl font-bold leading-none">+80</span>
-            <div className="text-base md:text-sm mt-1 md:mt-3 font-semibold text-center text-white/82 pl-6 md:pl-0">
-              artículos
-              <br />
-              presentados
-            </div>
+        </div>
+        <div className="flex flex-col items-center text-white">
+          <span className="text-7xl md:text-6xl font-bold leading-none">+80</span>
+          <div className="text-base md:text-sm mt-1 md:mt-3 font-semibold text-center text-white/82">
+            artículos
+            <br />
+            presentados
           </div>
         </div>
       </div>

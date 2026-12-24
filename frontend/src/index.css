@@ -98,14 +98,14 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   font-family: "Epilogue", sans-serif;
   color: var(--color-text-main);
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--page-bg);
   transition: background 220ms ease, color 220ms ease;
 }
@@ -116,9 +116,9 @@ a {
 
 .section-shell {
   width: 100%;
-  max-width: 1250px;
+  max-width: 120rem;
   margin-inline: auto;
-  padding-inline: clamp(1rem, 4vw, 3rem);
+  padding-inline: clamp(1rem, 4.5vw, 5.4rem);
 }
 
 .headline-xl {
@@ -400,4 +400,42 @@ a {
     animation: none !important;
     transition: none !important;
   }
+}
+
+@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+  .organ-journey::after {
+    content: "";
+    display: block;
+    height: 25svh;
+  }
+
+  .organ-journey [data-faded] .organ-scene > div {
+    display: none;
+  }
+
+  .organ-journey > header {
+    position: sticky;
+    min-height: 100svh;
+  }
+
+  nav.fixed {
+    opacity: var(--hero-nav-opacity, 1);
+    visibility: var(--hero-nav-visibility, visible);
+    transition-property: background-color, box-shadow;
+  }
+}
+
+/* Anchor the fade to the actual bottom edge of the fixed navbar. */
+.nav-scrolled::before {
+  --fade-depth: clamp(3rem, 7svh, 5rem);
+  content: "";
+  position: absolute;
+  inset: -100vh 0 calc(-1 * var(--fade-depth));
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    transparent,
+    var(--color-surface) var(--fade-depth)
+  );
 }

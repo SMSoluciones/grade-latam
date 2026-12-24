@@ -1,24 +1,24 @@
 import React, { useEffect, useRef } from "react";
+import { createOrganBackdrop, entranceScale, ENTRANCE_DELAY } from "./OrganBackdrop";
 import * as THREE from "three";
 import { gsap } from "gsap";
-import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
-import heartStlUrl from "../../assets/Heart.stl?url";
-import brainStlUrl from "../../assets/3D/Brain.stl?url";
-import liverStlUrl from "../../assets/3D/liver.stl?url";
-import kidneyStlUrl from "../../assets/3D/Kidney.stl?url";
+import { loadOrgan } from "./loadOrgan";
+import heartUrl from "../../assets/organs/heart.mesh?url";
+import kidneyUrl from "../../assets/organs/kidney.mesh?url";
+import brainUrl from "../../assets/organs/brain.mesh?url";
+import liverUrl from "../../assets/organs/liver.mesh?url";
 
 const ORGAN_MODELS = [
-  { label: "Corazon", url: heartStlUrl, fitSize: 3.45, color: 0xc61f36 },
-  { label: "Kidney", url: kidneyStlUrl, fitSize: 3.25, color: 0x9a4f52 },
-  { label: "Brain", url: brainStlUrl, fitSize: 3.25, color: 0xe4b2ba },
-  { label: "Liver", url: liverStlUrl, fitSize: 3.25, color: 0x6e3e2e },
+  { label: "Corazon", url: heartUrl, fitSize: 3.45, color: 0xc61f36 },
+  { label: "Kidney", url: kidneyUrl, fitSize: 3.25, color: 0x9a4f52 },
+  { label: "Brain", url: brainUrl, fitSize: 3.25, color: 0xe4b2ba },
+  { label: "Liver", url: liverUrl, fitSize: 3.25, color: 0x6e3e2e },
 ];
 
 const CAROUSEL_INTERVAL_MS = 3200;
 const ROTATION_SPEED = 0.14;
-const HEART_INDEX = 0;
 
-const HeartThree = () => {
+const HeartThree = ({ progress }) => {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -32,10 +32,11 @@ const HeartThree = () => {
     camera.position.set(0, 0, 8.5);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
+    renderer.domElement.className = "block w-full h-full";
     container.appendChild(renderer.domElement);
 
     const ambientLight = new THREE.AmbientLight(0xffffff, 1.05);
@@ -55,7 +56,6 @@ const HeartThree = () => {
       roughness: 0.24,
       transparent: true,
       opacity: 1,
-      transmission: 0.03,
       clearcoat: 0.7,
       clearcoatRoughness: 0.22,
       sheen: 0.5,
@@ -66,10 +66,18 @@ const HeartThree = () => {
     group.position.x = 0;
     group.position.y = 0;
     scene.add(group);
+    const backdrop = createOrganBackdrop();
+    backdrop.group.visible = false;
+    scene.add(camera);
+    camera.add(backdrop.group);
+    let radius = camera.position.z;
 
-    const loader = new STLLoader();
+    const controller = new AbortController();
     const geometries = new Array(ORGAN_MODELS.length).fill(null);
     let organMesh = null;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let entranceStart = null;
+    let entranceDelay = ENTRANCE_DELAY;
     let currentOrganIndex = 0;
     let carouselStarted = false;
     let carouselIntervalId = 0;
@@ -103,22 +111,6 @@ const HeartThree = () => {
     container.addEventListener("pointerleave", handlePointerLeave);
     container.addEventListener("pointermove", handlePointerMove);
 
-    const prepareGeometry = (rawGeometry, fitSize) => {
-      rawGeometry.computeVertexNormals();
-      rawGeometry.center();
-
-      const box = new THREE.Box3().setFromBufferAttribute(
-        rawGeometry.getAttribute("position")
-      );
-      const size = new THREE.Vector3();
-      box.getSize(size);
-      const largest = Math.max(size.x, size.y, size.z) || 1;
-      const scale = fitSize / largest;
-      rawGeometry.scale(scale, scale, scale);
-
-      return rawGeometry;
-    };
-
     const applyOrgan = (index) => {
       const geometry = geometries[index];
       if (!geometry || disposed) return;
@@ -130,11 +122,15 @@ const HeartThree = () => {
         group.add(organMesh);
       } else {
         organMesh.geometry = geometry;
+        entranceDelay = 0;
+        organMesh.scale.setScalar(1);
       }
 
+      entranceStart = null;
       material.color.setHex(ORGAN_MODELS[index].color);
 
       currentOrganIndex = index;
+      resize();
       container.setAttribute("aria-label", `${ORGAN_MODELS[index].label} 3D`);
     };
 
@@ -148,6 +144,11 @@ const HeartThree = () => {
         transitionTween = null;
       }
 
+      if (reduced.matches) {
+        applyOrgan(index);
+        return;
+      }
+
       transitionTween = gsap.timeline({
         onComplete: () => {
           transitionTween = null;
@@ -156,20 +157,11 @@ const HeartThree = () => {
 
       transitionTween
         .to(
-          material,
-          {
-            opacity: 0.18,
-            duration: 0.26,
-            ease: "power2.inOut",
-          },
-          0
-        )
-        .to(
           organMesh.scale,
           {
-            x: 0.83,
-            y: 0.83,
-            z: 0.83,
+            x: 0,
+            y: 0,
+            z: 0,
             duration: 0.26,
             ease: "power2.in",
           },
@@ -188,33 +180,13 @@ const HeartThree = () => {
           applyOrgan(index);
         })
         .to(
-          material,
-          {
-            opacity: 1,
-            duration: 0.32,
-            ease: "power2.out",
-          },
-          ">"
-        )
-        .to(
-          organMesh.scale,
-          {
-            x: 1,
-            y: 1,
-            z: 1,
-            duration: 0.4,
-            ease: "back.out(1.6)",
-          },
-          "<"
-        )
-        .to(
           transitionOffsets,
           {
             z: 0,
             duration: 0.4,
             ease: "power2.out",
           },
-          "<"
+          ">"
         );
     };
 
@@ -231,6 +203,8 @@ const HeartThree = () => {
       if (carouselStarted || disposed) return;
       carouselStarted = true;
       carouselIntervalId = window.setInterval(() => {
+        // Keep the same organ in view during the camera orbit.
+        if (progress.current > 0) return;
         const nextIndex = getNextAvailableIndex(currentOrganIndex);
         if (nextIndex !== currentOrganIndex) {
           transitionToOrgan(nextIndex);
@@ -238,22 +212,25 @@ const HeartThree = () => {
       }, CAROUSEL_INTERVAL_MS);
     };
 
-    ORGAN_MODELS.forEach((model, index) => {
-      loader.load(model.url, (loadedGeometry) => {
-        if (disposed) {
-          loadedGeometry.dispose();
-          return;
+    const loadModels = async () => {
+      for (const [index, model] of ORGAN_MODELS.entries()) {
+        try {
+          const geometry = await loadOrgan(model, controller.signal);
+          if (disposed) {
+            geometry.dispose();
+            return;
+          }
+          geometries[index] = geometry;
+          if (!organMesh) {
+            applyOrgan(index);
+            if (visible) resume();
+          }
+        } catch (error) {
+          if (disposed) return;
+          console.warn("Could not load", model.label, error);
         }
-
-        geometries[index] = prepareGeometry(loadedGeometry, model.fitSize);
-
-        // Always start on heart, regardless of which STL finishes loading first.
-        if (!organMesh && geometries[HEART_INDEX]) {
-          applyOrgan(HEART_INDEX);
-          startCarousel();
-        }
-      });
-    });
+      }
+    };
 
     const resize = () => {
       const width = container.clientWidth;
@@ -263,20 +240,17 @@ const HeartThree = () => {
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
 
-      // Fit the organ so it always stays within the canvas on both axes
-      const fovRad = (camera.fov * Math.PI) / 180;
-      const aspect = width / height;
-      const halfExtent = 3.45 / 2; // largest fitSize / 2
-      const fill = 0.82;           // 82% fill — leaves breathing room
-      // distance needed to fit vertically
-      const zForHeight = (halfExtent / fill) / Math.tan(fovRad / 2);
-      // distance needed to fit horizontally (horizontal FOV depends on aspect)
-      const hFovRad = 2 * Math.atan(Math.tan(fovRad / 2) * aspect);
-      const zForWidth = (halfExtent / fill) / Math.tan(hFovRad / 2);
-      // use whichever requires the camera to be farther (most conservative)
-      camera.position.z = Math.max(zForHeight, zForWidth);
-
+      // Fit every rotation, including the scale overshoot and vertical bob.
+      if (organMesh) {
+        const { center, radius: boundsRadius } = organMesh.geometry.boundingSphere;
+        const extent = (boundsRadius + center.length()) * 1.02 + 0.025;
+        const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
+        const limit = Math.atan(Math.tan(halfFov) * Math.min(1, camera.aspect) * 0.94);
+        radius = extent / Math.sin(limit);
+      }
       camera.updateProjectionMatrix();
+      backdrop.group.visible = Boolean(organMesh);
+      backdrop.resize(camera, radius);
     };
 
     resize();
@@ -284,12 +258,18 @@ const HeartThree = () => {
     const observer = new ResizeObserver(resize);
     observer.observe(container);
 
-    const clock = new THREE.Clock();
+    let elapsed = 0;
+    let previous = 0;
     let rafId = 0;
 
-    const animate = () => {
-      const elapsed = clock.getElapsedTime();
+    const animate = (now) => {
+      const delta = (now - previous) / 1000;
+      previous = now;
+      elapsed += delta;
       if (organMesh) {
+        const elevation = progress.current * 1.18;
+        camera.position.set(0, radius * Math.sin(elevation), radius * Math.cos(elevation));
+        camera.lookAt(0, 0, 0);
         hoverMix = THREE.MathUtils.lerp(hoverMix, isHovering ? 1 : 0, 0.04);
 
         const baseX = -Math.PI / 2;
@@ -303,13 +283,41 @@ const HeartThree = () => {
         organMesh.rotation.z = baseZ;
         organMesh.position.y = Math.sin(elapsed * 0.7) * 0.025;
       }
+      if (backdrop.group.visible) {
+        entranceStart ??= elapsed;
+        group.scale.setScalar(reduced.matches ? 1 : entranceScale(elapsed - entranceStart, entranceDelay));
+        backdrop.update(elapsed, delta, pointerNormX, pointerNormY, progress.current);
+      }
       renderer.render(scene, camera);
       rafId = requestAnimationFrame(animate);
     };
 
-    animate();
+    let visible = false;
+    let started = false;
+    const resume = () => {
+      previous = performance.now();
+      startCarousel();
+      animate(previous);
+    };
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (visible === entry.isIntersecting) return;
+      visible = entry.isIntersecting;
+      if (!visible) {
+        cancelAnimationFrame(rafId);
+        window.clearInterval(carouselIntervalId);
+        carouselStarted = false;
+      } else if (!started) {
+        started = true;
+        loadModels();
+      } else if (organMesh) {
+        resume();
+      }
+    });
+    visibility.observe(container);
 
     return () => {
+      controller.abort();
+      visibility.disconnect();
       disposed = true;
       cancelAnimationFrame(rafId);
       window.clearInterval(carouselIntervalId);
@@ -326,18 +334,19 @@ const HeartThree = () => {
       geometries.forEach((geometry) => {
         if (geometry) geometry.dispose();
       });
+      backdrop.dispose();
       material.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [progress]);
 
   return (
     <div
       ref={containerRef}
-      className="w-full h-[230px] sm:h-[280px] md:h-[360px] lg:h-[430px]"
+      className="w-full h-full"
       aria-label="Corazon 3D"
     />
   );

@@ -58,9 +58,9 @@ import AnimatedBlurBackground from '../../utils/AnimatedBlurBackground';
 
   return (
   <>
-  <div className="relative flex flex-col items-center justify-center min-h-[600px] pt-28 md:pt-44 px-4 overflow-hidden">
+  <div className="relative flex flex-col items-center justify-center min-h-[600px] pt-28 md:pt-44 overflow-hidden">
       <AnimatedBlurBackground />
-      <section className="w-full max-w-[1400px] section-shell">
+      <section className="w-full section-shell">
         <div className="mb-6 md:mb-8 flex justify-center lg:justify-start" data-aos="fade-down">
           <span className="theme-section-badge inline-flex items-center rounded-full font-semibold px-6 py-2 text-base md:text-lg shadow-md">
             {t.aboutPage.badge}
@@ -106,7 +106,7 @@ import AnimatedBlurBackground from '../../utils/AnimatedBlurBackground';
         </div>
       </section>
       {/* Tarjetas Qué hacemos */}
-      <section className="w-full max-w-[1400px] mt-20 section-shell">
+      <section className="w-full mt-20 section-shell">
         <div className="text-center mb-12" data-aos="fade-up">
           <p className="text-sm md:text-base tracking-[0.16em] uppercase text-primary font-semibold mb-3">
             {t.aboutPage.focus}

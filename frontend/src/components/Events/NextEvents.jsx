@@ -32,7 +32,7 @@ const NextEvents = ({ hideAllEventsButton = false }) => {
   }, []);
 
   return (
-    <section className="w-full py-16 mt-20 section-shell">
+    <section className="w-full py-16 section-shell">
       <h2
         className="headline-md text-center text-primary mb-12"
         data-aos="fade-up"
@@ -52,7 +52,7 @@ const NextEvents = ({ hideAllEventsButton = false }) => {
         )}
         {events.map((event, index) => (
           <div
-            key={event.id}
+            key={event.id} className="w-full"
             data-aos="fade-up"
             data-aos-delay={index * 100} // Añade un retraso progresivo para cada cuadro
           >

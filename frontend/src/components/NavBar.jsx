@@ -75,10 +75,10 @@ const NavBar = ({ links = [], darkMode = false, onToggleDarkMode }) => {
   return (
     <nav
       className={`fixed top-4 md:top-10 left-0 z-50 w-full transition-all duration-300 ${
-        isScrolled ? "" : ""
+        isScrolled ? "nav-scrolled" : ""
       }`}
     >
-      <div className="mx-4 md:mx-20">
+      <div className="section-shell">
         <div
           className={`flex justify-between items-center rounded-full px-4 md:px-6 py-3 md:py-4 transition-all duration-300 border ${
             isScrolled
@@ -89,11 +89,11 @@ const NavBar = ({ links = [], darkMode = false, onToggleDarkMode }) => {
           }`}
         >
           <Link to="/" className="text-xl font-bold flex items-center pl-1 md:pl-2">
-            <img src={Logo} alt="Grade" className={`h-10 ${darkMode ? "logo-white-filter" : ""}`} />
+            <img src={Logo} alt="Grade" className={`h-10 w-auto max-w-[40vw] object-contain ${darkMode ? "logo-white-filter" : ""}`} />
           </Link>
 
           <div className="hidden xl:flex xl:items-center xl:space-x-8">
-            <ul className="flex space-x-12">
+            <ul className="flex space-x-8">
               {links.map((link, index) => (
                 <li key={index}>
                   <Link

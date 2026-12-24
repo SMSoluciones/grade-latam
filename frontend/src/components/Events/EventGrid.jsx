@@ -54,11 +54,11 @@ const EventGrid = () => {
 
 	return (
 		<section className="w-full flex flex-col items-center py-16">
-			<div className="grid grid-cols-1 md:grid-cols-3 gap-10 w-full max-w-6xl px-4">
+			<div className="section-shell grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 xl:gap-10">
 				{events.map((event) => (
 								<div
 									key={event.id}
-							className="theme-card-subtle rounded-2xl flex flex-col justify-end h-80 transition duration-300 card-lift"
+							className="theme-card-subtle rounded-2xl flex flex-col justify-end min-h-80 transition duration-300 card-lift"
 								>
 						<div className="flex flex-col justify-end h-full p-0">
 							<div className="theme-card-strong rounded-b-2xl px-6 py-6 flex flex-col gap-2">
