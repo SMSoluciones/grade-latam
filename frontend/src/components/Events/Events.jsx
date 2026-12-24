@@ -2,7 +2,7 @@ import React from "react";
 import StatsBar from "../Home/StatsBar";
 import AnimatedBlurBackground from "../../utils/AnimatedBlurBackground";
 import NextEvents from "./NextEvents";
-import EvengLog from "../../assets/EventLog.png";
+import Lecture from "./Lecture";
 import EventGrid from "./EventGrid";
 
 const Events = () => {
@@ -40,12 +40,7 @@ const Events = () => {
           </div>
 
           <div className="min-w-0 flex items-center justify-center mt-6 lg:mt-0" data-aos="zoom-out" data-aos-delay="200">
-            <img
-              src={EvengLog}
-              alt="Cursos cardiometabólicos"
-              className="w-full max-w-[340px] sm:max-w-[440px] md:max-w-[560px] lg:max-w-[620px] xl:max-w-[700px] drop-shadow-xl object-contain h-auto"
-              loading="lazy"
-            />
+            <Lecture />
           </div>
         </div>
       </section>

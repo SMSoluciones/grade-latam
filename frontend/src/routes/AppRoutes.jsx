@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import { ClipLoader } from "react-spinners";
 
 const Home = lazy(() => import("../components/Home/Home"));
+const Daniel = lazy(() => import("../components/Daniel"));
 const About = lazy(() => import("../components/About/About"));
 const Events = lazy(() => import("../components/Events/Events"));
 const Contact = lazy(() => import("../components/Contact/Contact"));
@@ -19,6 +20,7 @@ const AppRoutes = () => {
     >
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/daniel" element={<Daniel />} />
         <Route path="/about" element={<About />} />
         <Route path="/events" element={<Events />} />
         <Route path="/contact" element={<Contact />} />
