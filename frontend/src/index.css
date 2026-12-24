@@ -390,19 +390,19 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:not([data-home-motion]) {
     scroll-behavior: auto;
   }
 
   .animate-heartbeat,
   .animate-random-move,
-  [data-aos] {
+  html:not([data-home-motion]) [data-aos] {
     animation: none !important;
     transition: none !important;
   }
 }
 
-@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+html[data-home-motion] {
   .organ-journey::after {
     content: "";
     display: block;

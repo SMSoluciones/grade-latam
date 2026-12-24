@@ -18,7 +18,7 @@ const ORGAN_MODELS = [
 const CAROUSEL_INTERVAL_MS = 3200;
 const ROTATION_SPEED = 0.14;
 
-const HeartThree = ({ progress }) => {
+const HeartThree = ({ progress, reduced }) => {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -66,7 +66,7 @@ const HeartThree = ({ progress }) => {
     group.position.x = 0;
     group.position.y = 0;
     scene.add(group);
-    const backdrop = createOrganBackdrop();
+    const backdrop = createOrganBackdrop(reduced);
     backdrop.group.visible = false;
     scene.add(camera);
     camera.add(backdrop.group);
@@ -75,7 +75,6 @@ const HeartThree = ({ progress }) => {
     const controller = new AbortController();
     const geometries = new Array(ORGAN_MODELS.length).fill(null);
     let organMesh = null;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let entranceStart = null;
     let entranceDelay = ENTRANCE_DELAY;
     let currentOrganIndex = 0;
@@ -144,7 +143,7 @@ const HeartThree = ({ progress }) => {
         transitionTween = null;
       }
 
-      if (reduced.matches) {
+      if (reduced) {
         applyOrgan(index);
         return;
       }
@@ -203,8 +202,6 @@ const HeartThree = ({ progress }) => {
       if (carouselStarted || disposed) return;
       carouselStarted = true;
       carouselIntervalId = window.setInterval(() => {
-        // Keep the same organ in view during the camera orbit.
-        if (progress.current > 0) return;
         const nextIndex = getNextAvailableIndex(currentOrganIndex);
         if (nextIndex !== currentOrganIndex) {
           transitionToOrgan(nextIndex);
@@ -285,7 +282,7 @@ const HeartThree = ({ progress }) => {
       }
       if (backdrop.group.visible) {
         entranceStart ??= elapsed;
-        group.scale.setScalar(reduced.matches ? 1 : entranceScale(elapsed - entranceStart, entranceDelay));
+        group.scale.setScalar(reduced ? 1 : entranceScale(elapsed - entranceStart, entranceDelay));
         backdrop.update(elapsed, delta, pointerNormX, pointerNormY, progress.current);
       }
       renderer.render(scene, camera);
@@ -341,12 +338,12 @@ const HeartThree = ({ progress }) => {
         container.removeChild(renderer.domElement);
       }
     };
-  }, [progress]);
+  }, [progress, reduced]);
 
   return (
     <div
       ref={containerRef}
-      className="w-full h-full"
+      className="absolute inset-0"
       aria-label="Corazon 3D"
     />
   );

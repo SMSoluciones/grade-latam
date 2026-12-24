@@ -3,15 +3,13 @@ import AnimatedBlurBackground from "../../utils/AnimatedBlurBackground";
 import useHeroScroll from "./useHeroScroll";
 
 const HeartThree = React.lazy(() => import("./HeartThree"));
-const desktop = window.matchMedia("(min-width: 48rem)");
-const subscribe = (notify) => {
-  desktop.addEventListener("change", notify);
-  return () => desktop.removeEventListener("change", notify);
-};
-
 const Header = () => {
-  const showScene = React.useSyncExternalStore(subscribe, () => desktop.matches);
-  const { wrapper, progress } = useHeroScroll(showScene);
+  React.useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-home-motion", "");
+    return () => root.removeAttribute("data-home-motion");
+  }, []);
+  const { wrapper, progress } = useHeroScroll(true);
   return (
     <div ref={wrapper} className="organ-journey">
       <header className="relative w-full overflow-hidden pt-28 pb-8 md:pt-44 md:pb-12 lg:flex lg:items-center lg:min-h-[min(100svh,72rem)] lg:pb-24">
@@ -44,13 +42,11 @@ const Header = () => {
           </div>
 
           <div
-            className="organ-scene hidden md:block w-full aspect-square max-h-[360px] lg:max-h-[clamp(28rem,74svh,52rem)] min-w-0 max-w-[32rem] lg:max-w-none justify-self-center"
+            className="organ-scene relative w-full aspect-square max-h-[min(42svh,320px)] md:max-h-[360px] lg:max-h-[clamp(28rem,74svh,52rem)] min-w-0 max-w-[32rem] lg:max-w-none justify-self-center"
           >
-            {showScene && (
-              <React.Suspense fallback={null}>
-                <HeartThree progress={progress} />
-              </React.Suspense>
-            )}
+            <React.Suspense fallback={null}>
+              <HeartThree progress={progress} reduced={false} />
+            </React.Suspense>
           </div>
         </div>
       </header>

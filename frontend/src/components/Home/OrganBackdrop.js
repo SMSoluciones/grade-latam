@@ -11,9 +11,8 @@ export function entranceScale(age, delay = ENTRANCE_DELAY) {
   return entranceEase(THREE.MathUtils.clamp((age - delay) / ENTRANCE_DURATION, 0, 1));
 }
 
-export function createOrganBackdrop() {
+export function createOrganBackdrop(reduced) {
   const group = new THREE.Group();
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ring = new THREE.TorusGeometry(1, 0.21, 16, 64);
   const ball = new THREE.SphereGeometry(1, 24, 16);
   const cube = new RoundedBoxGeometry(1, 1, 1, 3, 0.17);
@@ -84,13 +83,13 @@ export function createOrganBackdrop() {
         const age = elapsed - entranceStart;
         shapes.forEach(({ mesh, size }, i) => {
           const delay = ENTRANCE_DELAY + i * STAGGER;
-          mesh.scale.setScalar(size * (reduced.matches ? 1 : entranceScale(age, delay)));
+          mesh.scale.setScalar(size * (reduced ? 1 : entranceScale(age, delay)));
         });
-        entranceComplete = reduced.matches || age >= ENTRANCE_DELAY + (shapes.length - 1) * STAGGER + ENTRANCE_DURATION;
+        entranceComplete = reduced || age >= ENTRANCE_DELAY + (shapes.length - 1) * STAGGER + ENTRANCE_DURATION;
       }
 
-      const time = reduced.matches ? 0 : elapsed * 0.48;
-      if (reduced.matches) {
+      const time = reduced ? 0 : elapsed * 0.48;
+      if (reduced) {
         pointer.set(0, 0);
       } else {
         const dt = Math.min(delta, 0.1);
