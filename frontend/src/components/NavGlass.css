@@ -1,0 +1,76 @@
+.glass-topbar {
+  --nav-base: rgb(255 255 255 / 62%);
+  --nav-rim: rgb(255 255 255 / 90%);
+  --nav-lens: rgb(195 220 250 / 58%);
+  --nav-shadow: rgb(25 51 89 / 14%);
+  max-width: 1400px;
+  margin-inline: auto;
+  isolation: isolate;
+}
+
+[data-theme="dark"] .glass-topbar {
+  --nav-base: rgb(12 26 46 / 76%);
+  --nav-rim: rgb(222 239 255 / 28%);
+  --nav-lens: rgb(142 190 255 / 20%);
+  --nav-shadow: rgb(0 6 18 / 36%);
+}
+
+/* Keep the fixed mobile menu outside the blur's containing block. */
+.glass-topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgb(255 255 255 / 12%), transparent 45%), var(--nav-base);
+  box-shadow: inset 0 1px 1px var(--nav-rim), inset 0 0 0 1px rgb(255 255 255 / 18%),
+    0 1px 3px rgb(21 49 88 / 6%), 0 12px 36px -10px var(--nav-shadow);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  pointer-events: none;
+}
+
+.nav-glass {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 999px;
+  background: linear-gradient(155deg, rgb(255 255 255 / 18%), transparent 65%), var(--nav-lens);
+  box-shadow: inset 0 1px 1px var(--nav-rim), inset 0 -1px 2px rgb(86 136 202 / 15%),
+    0 2px 6px -2px var(--nav-shadow);
+}
+
+.glass-topbar [data-glass-link] {
+  color: var(--color-text-main);
+}
+
+.glass-topbar [data-glass-link]:is(:hover, :focus-visible, [aria-current="page"]) {
+  color: var(--color-primary);
+}
+
+.glass-topbar .nav-platform {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 22px;
+  border-radius: 999px;
+  background: #1461bf;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: inset 0 1px 1px #ffffff52, 0 3px 9px #174e9926;
+  transition: background-color 180ms;
+}
+
+.glass-topbar .nav-platform:hover { background: #104f9e; }
+
+.nav-actions button {
+  border: 0;
+  background: var(--nav-base);
+  box-shadow: inset 0 1px 1px var(--nav-rim), 0 1px 5px var(--nav-shadow);
+  cursor: pointer;
+}
+
+.nav-actions button:hover { background: var(--nav-lens); }

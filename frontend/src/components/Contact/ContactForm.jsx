@@ -1,52 +1,85 @@
-import React from "react";
+import { useState } from "react";
 
-const ContactForm = () => {
+import { useLocation } from "react-router-dom";
+
+const fields = [
+  { name: "name", label: "Nombre completo", autoComplete: "name", required: true },
+  { name: "email", label: "Correo electrónico", type: "email", autoComplete: "email", required: true },
+  { name: "phone", label: "Teléfono", type: "tel", autoComplete: "tel" },
+  { name: "profession", label: "Profesión", autoComplete: "organization-title" },
+];
+
+function draft(form) {
+  const values = new FormData(form);
+  const subject = values.get("topic").trim() || "Consulta a GRADE LATAM";
+  const signature = fields.flatMap(({ name, label }) => {
+    const value = values.get(name).trim();
+    return value ? [label + ": " + value] : [];
+  });
+  const body = [values.get("message").trim(), "", ...signature].join("\r\n");
+  return { subject, body };
+}
+
+export default function ContactForm({ address }) {
+  const { state } = useLocation();
+  const [status, setStatus] = useState("");
+
+  function openMail(event) {
+    event.preventDefault();
+    const { subject, body } = draft(event.currentTarget);
+    setStatus("Completá el envío en tu app de correo. Si no se abre, copiá el mensaje y envialo a " + address + ".");
+    window.location.href = `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  async function copyMessage(event) {
+    const { subject, body } = draft(event.currentTarget.form);
+    try {
+      await navigator.clipboard.writeText(subject + "\n\n" + body);
+      setStatus("Mensaje copiado. Pegalo en un correo para " + address + ".");
+    } catch {
+      setStatus("No se pudo copiar. Seleccioná el texto del mensaje para copiarlo manualmente.");
+    }
+  }
+
   return (
-    <div
-      className="theme-card flex flex-col md:flex-row rounded-2xl md:rounded-3xl overflow-hidden w-full"
-    >
-      <div className="contact-side-panel flex-1 p-6 sm:p-8 flex flex-col justify-center text-white min-w-[260px] relative overflow-hidden">
-        <h2 className="text-2xl md:text-xl font-bold mb-3 md:mb-2">Te ayudamos a dar el siguiente paso.</h2>
-        <p className="mb-3 md:mb-4 text-sm leading-relaxed">Tambien podes enviarnos un mensaje a <span className="underline">contact@gradelatam.com</span></p>
-        <div
-          className="absolute right-[-100px] bottom-[-100px] w-80 h-80 rounded-full z-0"
-          style={{
-            background: "linear-gradient(90deg, #c5d6f5 0%, #244469 100%)",
-            opacity: 0.35
-          }}
-        ></div>
+    <form onSubmit={openMail} onInput={() => setStatus("")} aria-labelledby="contact-form-heading"
+      className="contact-enter contact-form glass-panel grid min-w-0 gap-5 rounded-[28px] p-5 sm:p-8 xl:p-10">
+      <h2 id="contact-form-heading" className="text-2xl font-bold tracking-tight sm:text-3xl">Tu consulta</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {fields.map(({ label, ...props }) => (
+          <label key={props.name}>
+            {label} {!props.required && <span>(opcional)</span>}
+            <input className="theme-input" {...props} pattern={props.name === "name" ? ".*\\S.*" : undefined} />
+          </label>
+        ))}
       </div>
-      <form className="theme-card-strong flex-1 p-5 sm:p-6 md:p-8 flex flex-col gap-4 md:gap-6 justify-center">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-          <div className="flex flex-col">
-            <label className="text-muted text-sm mb-1">Nombre completo</label>
-            <input type="text" placeholder="Tu nombre" className="theme-input rounded-lg px-3 py-2.5 focus:outline-none" />
-          </div>
-          <div className="flex flex-col">
-            <label className="text-muted text-sm mb-1">Email</label>
-            <input type="email" placeholder="Tu email" className="theme-input rounded-lg px-3 py-2.5 focus:outline-none" />
-          </div>
-          <div className="flex flex-col">
-            <label className="text-muted text-sm mb-1">Teléfono</label>
-            <input type="text" placeholder="Tu teléfono" className="theme-input rounded-lg px-3 py-2.5 focus:outline-none" />
-          </div>
-          <div className="flex flex-col">
-            <label className="text-muted text-sm mb-1">Profesión</label>
-            <input type="text" placeholder="Tu profesión" className="theme-input rounded-lg px-3 py-2.5 focus:outline-none" />
-          </div>
+      <label>
+        Área de interés <span>(opcional)</span>
+        <input name="topic" defaultValue={state?.eventTitle ?? ""} className="theme-input" placeholder="Cursos, eventos, investigación…" />
+      </label>
+      <label>
+        Mensaje
+        <textarea name="message" required rows={4} className="theme-input min-h-28 resize-y"
+          onChange={e => e.target.setCustomValidity(e.target.value.trim() ? "" : "Escribí tu consulta.")}
+          placeholder="¿En qué podemos ayudarte?" />
+      </label>
+      <div className="border-t border-[var(--panel-border)] pt-5">
+        <div className="flex flex-col-reverse items-center justify-between gap-2 sm:flex-row">
+          <button type="button" onClick={copyMessage} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold hover:underline">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <rect x="8" y="8" width="13" height="13" rx="3" /><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1" />
+            </svg>
+            Copiar mensaje
+          </button>
+          <button type="submit" className="group flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-[#1461bf] px-6 font-semibold text-white shadow-md transition-colors hover:bg-[#104f9e] sm:w-auto">
+            Abrir correo
+            <svg aria-hidden="true" className="motion-safe:transition-transform group-hover:translate-x-1" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 12h16m-7-7 7 7-7 7" />
+            </svg>
+          </button>
         </div>
-        <div className="flex flex-col">
-          <label className="text-muted text-sm mb-1">Área de interés</label>
-          <input type="text" placeholder="Cursos, Talleres, etc." className="theme-input rounded-lg px-3 py-2.5 focus:outline-none" />
-        </div>
-        <div className="flex flex-col">
-          <label className="text-muted text-sm mb-1">Mensaje</label>
-          <textarea placeholder="Escribe tu mensaje" rows={3} className="theme-input rounded-lg px-3 py-2.5 focus:outline-none resize-none" />
-        </div>
-        <button className="w-full md:w-auto md:self-end cta-primary">Enviar mensaje</button>
-      </form>
-    </div>
+        <p role="status" className="text-muted mt-3 text-sm leading-relaxed">{status || "Podés revisar el borrador antes de enviarlo desde tu app de correo."}</p>
+      </div>
+    </form>
   );
-};
-
-export default ContactForm;
+}

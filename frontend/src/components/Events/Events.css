@@ -1,0 +1,94 @@
+.events-wrap {
+  width: min(100% - 2.5rem, 1240px);
+  margin-inline: auto;
+  color: var(--color-text-main);
+}
+
+.events-wrap :is(.event-primary, .event-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  min-height: 46px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: .95rem;
+  transition: background-color .2s, box-shadow .2s;
+}
+
+.events-wrap .event-primary {
+  background-color: #1461bf;
+  color: white;
+  padding: .7rem 1.4rem;
+  box-shadow: inset 0 1px 1px #ffffff52, 0 5px 14px #174e9926;
+}
+
+.events-wrap .event-primary:hover {
+  background-color: #104f9e;
+  box-shadow: 0 7px 18px #174e9938;
+}
+
+.events-wrap .event-link, .event-answer a {
+  color: var(--color-primary);
+}
+
+.events-wrap .event-link:hover, .event-answer a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.events-wrap :is(.event-primary, .event-link) span {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.event-question + .event-question {
+  border-top: 1px solid var(--panel-border);
+}
+
+.event-question button:is(:hover, [aria-expanded="true"]) {
+  color: var(--color-primary);
+}
+
+.event-question button[aria-expanded="true"] path:last-child {
+  opacity: 0;
+}
+
+.event-answer {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.event-answer[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+@media (min-width: 768px) {
+  .events-wrap { width: min(91%, 1240px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .event-answer {
+    transition: grid-template-rows .54s cubic-bezier(.32,0,.16,1), opacity .32s;
+  }
+  .event-question path, .events-wrap a span {
+    transition: opacity .25s, transform .32s cubic-bezier(.22,.75,.25,1);
+  }
+  .events-wrap a:hover span { transform: translateX(3px); }
+  .events-wrap a[href="#agenda"]:hover span { transform: translateY(3px); }
+  .events-wrap a[target="_blank"]:hover span { transform: translate(2px,-2px); }
+}
+
+.events-page .stats-shell { max-width: 1240px; }
+
+@media (max-width: 767px) {
+  .events-page .stats-shell { gap: .75rem; padding-block: 1rem; }
+  .events-page .stats-shell > div {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    gap: 1rem;
+  }
+  .events-page .stats-shell .tabular-nums { font-size: 2rem; text-align: right; }
+  .events-page .stats-shell .tabular-nums + div { font-size: .875rem; text-align: left; margin: 0; }
+}

@@ -9,7 +9,6 @@ export default function useHeroScroll(enabled) {
     const section = wrapper.current;
     const header = section.querySelector("header");
     const content = header.querySelector(".section-shell");
-    const root = document.documentElement;
     let frame = 0;
 
     const update = () => {
@@ -24,17 +23,12 @@ export default function useHeroScroll(enabled) {
       const angle = Math.min(1, value * 1.6);
       progress.current = angle * angle * (3 - 2 * angle);
       const fade = value * value * (3 - 2 * value);
-      const nav = distance > 0
-        ? Math.min(1, Math.max(0, 1 - value * 3, (window.innerHeight - rect.bottom) / 180))
-        : 1;
 
       header.style.top = top + "px";
       content.style.opacity = 1 - fade;
       content.style.filter = fade > 0 && fade < 1 ? `blur(${fade * 10}px)` : "none";
       content.inert = fade >= 0.98;
       content.toggleAttribute("data-faded", fade === 1);
-      root.style.setProperty("--hero-nav-opacity", nav);
-      root.style.setProperty("--hero-nav-visibility", nav ? "visible" : "hidden");
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -50,8 +44,6 @@ export default function useHeroScroll(enabled) {
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      root.style.removeProperty("--hero-nav-opacity");
-      root.style.removeProperty("--hero-nav-visibility");
       content.style.removeProperty("opacity");
       content.style.removeProperty("filter");
       content.removeAttribute("data-faded");

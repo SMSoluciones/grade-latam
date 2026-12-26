@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Logo from "../assets/Logo.svg";
-import { Link } from "react-router-dom";
+import NavGlass from "./NavGlass";
+import { Link, NavLink } from "react-router-dom";
 import HamburgerMenu from "./HamburgerMenu";
 
 const ThemeToggle = ({ darkMode, onToggleDarkMode, mobile = false }) => (
@@ -79,43 +80,38 @@ const NavBar = ({ links = [], darkMode = false, onToggleDarkMode }) => {
       }`}
     >
       <div className="section-shell">
-        <div
-          className={`flex justify-between items-center rounded-full px-4 md:px-6 py-3 md:py-4 transition-all duration-300 border ${
-            isScrolled
-              ? darkMode
-                ? "bg-[#10233f]/92 border-[#2d4e78] shadow-lg"
-                : "bg-white/95 border-[#a6bddf] shadow-lg"
-              : "glass-panel border-transparent"
-          }`}
-        >
-          <Link to="/" className="text-xl font-bold flex items-center pl-1 md:pl-2">
-            <img src={Logo} alt="Grade" className={`h-10 w-auto max-w-[40vw] object-contain ${darkMode ? "logo-white-filter" : ""}`} />
+        <div className="glass-topbar relative flex justify-between items-center rounded-full px-4 md:px-5 py-2.5 xl:grid xl:grid-cols-[1fr_auto_1fr]">
+          <Link to="/" className="flex w-fit items-center pl-1 md:pl-2">
+            <img src={Logo} alt="Grade" className={`h-9 w-auto max-w-[40vw] object-contain ${darkMode ? "logo-white-filter" : ""}`} />
           </Link>
 
-          <div className="hidden xl:flex xl:items-center xl:space-x-8">
-            <ul className="flex space-x-8">
+          <div className="hidden xl:contents">
+            <ul className="relative isolate flex gap-1">
+              <NavGlass />
               {links.map((link, index) => (
                 <li key={index}>
-                  <Link
-                    to={link.href.startsWith("/") ? link.href : `/${link.href}`}
-                    className="relative text-primary hover:text-secondary transition group font-bold"
+                  <NavLink
+                    data-glass-link
+                    to={link.href}
+                    className="relative flex h-11 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-semibold transition-colors"
                     onClick={handleNavLinkClick}
                   >
                     {link.label}
-                    <span className="absolute left-1/2 bottom-0 h-[2px] w-0 bg-secondary transition-all duration-300 group-hover:left-0 group-hover:w-full"></span>
-                  </Link>
+                  </NavLink>
                 </li>
               ))}
             </ul>
-            <a
-              href="https://www.gradelatam.com.ar/login"
-              target="_blank"
-              rel="noreferrer"
-              className="nav-cta ml-6 cta-primary"
-            >
-              Plataforma
-            </a>
-            <ThemeToggle darkMode={darkMode} onToggleDarkMode={onToggleDarkMode} />
+            <div className="nav-actions flex items-center justify-self-end gap-3">
+              <a
+                href="https://www.gradelatam.com.ar/login"
+                target="_blank"
+                rel="noreferrer"
+                className="nav-platform"
+              >
+                Plataforma
+              </a>
+              <ThemeToggle darkMode={darkMode} onToggleDarkMode={onToggleDarkMode} />
+            </div>
           </div>
 
           <div className="xl:hidden flex items-center gap-2 pr-1 md:pr-2">

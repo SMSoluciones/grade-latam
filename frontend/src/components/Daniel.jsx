@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
-export default function Daniel({ lecture = false, onReady }) {
+export default function Daniel({ lecture = false, hovered, onReady }) {
   const canvas = useRef(null);
   const [status, setStatus] = useState("Cargando a Daniel…");
   const [paused, setPaused] = useState(false);
@@ -21,7 +21,7 @@ export default function Daniel({ lecture = false, onReady }) {
       setStatus("El navegador necesita WebGL 2 para mostrar a Daniel.");
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, lecture ? 2 : 1.5));
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
     camera.position.z = 4;
@@ -35,6 +35,23 @@ export default function Daniel({ lecture = false, onReady }) {
     light.position.set(-3, 5, 4);
     scene.add(light, new THREE.HemisphereLight(0xffffff, 0xffeadb, 1.95));
 
+    if (lecture) {
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      light.castShadow = true;
+      light.shadow.mapSize.set(1024, 1024);
+      Object.assign(light.shadow.camera, {
+        left: -1.15, right: 1.15, top: 1.15, bottom: -1.15, near: 5, far: 9,
+      });
+      light.shadow.camera.updateProjectionMatrix();
+      light.shadow.normalBias = 0.005;
+      light.shadow.radius = 3;
+      light.shadow.intensity = 0.72;
+      const rim = new THREE.DirectionalLight(0xd6f1ff, 1.15);
+      rim.position.set(3, 2, -3);
+      scene.add(rim);
+    }
+
     const resize = new ResizeObserver(() => {
       const { clientWidth: width, clientHeight: height } = element;
       if (!width || !height) return;
@@ -42,7 +59,7 @@ export default function Daniel({ lecture = false, onReady }) {
       const top = Math.max(1.09, 0.72 / aspect);
       // Match the artwork's 717 × 504 coordinates, with the feet below the crop.
       Object.assign(camera, lecture
-        ? { top: 422 / 300, bottom: -82 / 300, left: -233 / 300, right: 127 / 300 }
+        ? { top: 328 / 184, bottom: -176 / 184, left: -243 / 184, right: 117 / 184 }
         : { top, bottom: -top, left: -top * aspect, right: top * aspect });
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
@@ -77,12 +94,19 @@ export default function Daniel({ lecture = false, onReady }) {
       mixer.current = player;
       player.clipAction(animations[0]).play();
       const arm = model.getObjectByName("BrazoL");
-      const forearm = model.getObjectByName("AntebrazoR");
+      let mouth;
+      let gesture = 0;
+      let elapsed = 0;
       const presenting = [];
       const animatedRotation = new THREE.Quaternion();
       const parentRotation = new THREE.Quaternion();
       const axis = new THREE.Vector3();
       if (lecture) {
+        model.traverse((node) => {
+          const speech = node.morphTargetDictionary?.Hablar;
+          if (speech !== undefined) mouth = { weights: node.morphTargetInfluences, speech };
+          if (node.isMesh) node.castShadow = node.receiveShadow = true;
+        });
         model.rotation.y = -0.26;
         player.setTime(1.6);
         // Keep the presenting hand above the students throughout the loop.
@@ -93,15 +117,29 @@ export default function Daniel({ lecture = false, onReady }) {
       }
       let previous = performance.now();
       renderer.setAnimationLoop((now) => {
-        player.update(Math.min((now - previous) / 1000, 0.25));
+        const delta = Math.min((now - previous) / 1000, 0.25);
+        player.update(delta);
+        if (lecture) {
+          gesture = THREE.MathUtils.damp(gesture, hovered?.current ? 1 : 0, 8, delta);
+          elapsed += delta;
+          if (mouth) {
+            const syllable = Math.sin(13 * elapsed + 0.55 * Math.sin(6 * elapsed));
+            const emphasis = 0.72 + 0.28 * Math.sin(4 * elapsed);
+            mouth.weights[mouth.speech] = gesture * emphasis * syllable ** 2;
+          }
+        }
         previous = now;
         for (const { bone, pose, animated } of presenting) {
           animated.copy(bone.quaternion);
           bone.quaternion.slerp(pose, 0.64);
-          if (bone === forearm) {
+          // Raise the shoulder and open the elbow while keeping the palm angled up.
+          if (bone.name !== "ManoR") {
+            const angle = bone.name === "BrazoR"
+              ? -gesture * (0.94 + 0.045 * Math.sin(3 * elapsed))
+              : -0.78 + gesture;
             bone.parent.getWorldQuaternion(parentRotation);
             axis.set(0, 0, 1).applyQuaternion(parentRotation.invert());
-            bone.quaternion.premultiply(parentRotation.setFromAxisAngle(axis, -0.78));
+            bone.quaternion.premultiply(parentRotation.setFromAxisAngle(axis, angle));
           }
         }
         if (lecture && arm) {
@@ -130,14 +168,15 @@ export default function Daniel({ lecture = false, onReady }) {
       resize.disconnect();
       controls?.dispose();
       disposeModel(scene);
+      light.dispose();
       renderer.dispose();
     };
-  }, [lecture, onReady]);
+  }, [lecture, hovered, onReady]);
 
   if (lecture) {
     return (
       <canvas ref={canvas} aria-hidden="true"
-        className="absolute inset-y-0 right-0 h-full w-[50.2092%]"
+        className="absolute inset-y-0 right-0 h-full w-[50.2092%] drop-shadow-[-4px_6px_5px_rgba(42,32,27,0.18)]"
         style={{ visibility: status ? "hidden" : "visible" }} />
     );
   }

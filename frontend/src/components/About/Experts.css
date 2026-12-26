@@ -1,0 +1,260 @@
+.experts-wrap {
+  width: min(91%, 1240px);
+  margin-inline: auto;
+  color: var(--color-text-main);
+}
+
+.experts-wrap .expert-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .55rem;
+  font-size: .925rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.expert-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.expert-video, .expert-arrow {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .65rem;
+  cursor: pointer;
+  border-radius: 999px;
+  min-height: 46px;
+  background: #1461bf;
+  color: white;
+  padding: .7rem 1.35rem;
+  font-size: .95rem;
+  font-weight: 600;
+  box-shadow: inset 0 1px 1px #ffffff52, 0 5px 14px #174e9926;
+}
+
+.expert-video:hover { background: #104f9e; }
+.expert-dialog { width: min(92vw, 1100px, calc((100dvh - 90px) * 16 / 9)); }
+html:has(.expert-dialog[open]) { overflow: hidden; }
+
+.expert-arrow {
+  flex: 0 0 46px;
+  padding: 0;
+  background: var(--glass-bg);
+  color: var(--color-primary);
+  font-size: 1.35rem;
+}
+
+.expert-choice {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  border-radius: 18px;
+  padding: .8rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.expert-choice:hover, .expert-arrow:hover { background: var(--panel-subtle); }
+.expert-choice[aria-pressed=true] { background: transparent; color: var(--color-primary); }
+
+.expert-glass { border-radius: 30px; }
+
+.expert-glass .expert-photo {
+  margin: 8px;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 62% 28%, var(--shine), transparent 65%), var(--lens);
+}
+
+.expert-list {
+  position: relative;
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 4px;
+  padding: 10px;
+  isolation: isolate;
+}
+
+/* Anchor the lens to the first row so it follows wrapped names and font sizes. */
+.expert-list::before {
+  content: "";
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 0;
+  z-index: -1;
+  border-radius: 20px;
+  pointer-events: none;
+  transform: translateY(calc(var(--selected) * (100% + 4px)));
+  background: linear-gradient(155deg, var(--shine), transparent 47%, #b9dfff14), var(--lens);
+  box-shadow: inset 0 1px 1px #ffffff80, inset 1px 0 1px var(--rim),
+    inset -1px -1px 2px #bcdfff59, 0 3px 9px var(--depth);
+}
+
+.expert-list .expert-choice:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .expert-list::before { transition: transform .58s cubic-bezier(.22,.8,.22,1); }
+}
+
+.expert-portrait {
+  overflow: hidden;
+  background: radial-gradient(ellipse at 65% 26%, #f3f8ff, #c4daf5 65%, #9ebde3);
+}
+
+[data-theme="dark"] .expert-portrait {
+  background: radial-gradient(ellipse at 65% 26%, #567fae, #274569 65%, #162b45);
+}
+
+.expert-photo {
+  position: relative;
+  min-height: 260px;
+  isolation: isolate;
+}
+
+.expert-photo img {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+@media (min-width: 640px) {
+  .expert-profile { min-height: 462px; }
+  .expert-photo img { max-height: 510px; bottom: 0; }
+}
+@media (max-width: 639px) {
+  .expert-photo img {
+    height: 150%;
+    width: auto;
+    max-width: none;
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .expert-photo img, .expert-bio > *, .expert-dialog[open] {
+    animation: expert-arrive .81s cubic-bezier(.32,0,.16,1) backwards;
+  }
+  .expert-bio > :nth-child(2) { animation-delay: 65ms; }
+  .expert-bio > :nth-child(3) { animation-delay: 130ms; }
+  .expert-choice, .expert-card, .expert-video, .expert-link span {
+    transition: transform .38s ease-out, background-color .3s, border-color .3s, box-shadow .3s;
+  }
+  .expert-link:hover span { transform: translateX(3px); }
+  .expert-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-medium); }
+}
+
+@keyframes expert-arrive {
+  from { opacity: 0; transform: translateY(18px); }
+}
+
+.area-mark {
+  width: 76px;
+  height: auto;
+  margin-bottom: 1rem;
+  color: #244469;
+}
+
+[data-theme="dark"] .area-mark { color: #c5dfff; }
+
+.mark-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .area-card:is(:hover, :focus-within) .mark-trace {
+    stroke-dasharray: 1;
+    animation: mark-draw .78s cubic-bezier(.32, 0, .16, 1);
+  }
+}
+
+@keyframes mark-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.expert-card {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 1rem;
+  padding: .65rem;
+  border-radius: 28px;
+}
+
+.expert-card:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+.expert-medallion {
+  position: relative;
+  isolation: isolate;
+  width: 38%;
+  aspect-ratio: 5 / 6;
+  border-radius: 19px 19px 50% 50% / 19px 19px 19% 19%;
+}
+
+.expert-medallion img {
+  position: absolute;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+/* Match the head size and top margin of Ricardo's portrait across source crops. */
+.expert-medallion [data-expert="alberto-lorenzatti"] { width: 96%; left: 4%; }
+.expert-medallion [data-expert="daniel-piskorz"] { width: 120%; left: -15%; top: -15%; }
+.expert-medallion [data-expert="fernando-wyss"] { width: 93%; right: 0; top: -2%; }
+.expert-medallion [data-expert="osiris-valdez-tiburcio"] { width: 165%; left: -29%; top: -3%; }
+
+.expert-caption {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: .4rem .4rem .4rem 0;
+}
+
+.expert-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: .85rem;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.expert-open span {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  font-size: 1.15rem;
+}
+
+.expert-card:is(:hover, :focus-visible) .expert-open span {
+  background: #1461bf;
+  color: white;
+}
+
+@media (min-width: 1024px) {
+  .expert-card { flex-direction: column; align-items: stretch; }
+  .expert-medallion { width: 100%; }
+  .expert-caption { padding: 0 .5rem .5rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .expert-open span { transition: background-color .35s, color .35s; }
+}

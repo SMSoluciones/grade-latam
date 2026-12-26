@@ -7,7 +7,7 @@ const Footer = () => {
     "relative inline-block text-white/90 hover:text-white transition-colors duration-300 after:content-[''] after:block after:h-[2px] after:bg-white after:rounded-full after:mt-1 after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100";
 
   return (
-    <footer className="text-white mt-10 rounded-t-[34px] pt-20 pb-16 md:pt-24 md:pb-20" style={{ background: "var(--footer-bg)" }}>
+    <footer className="site-footer text-white mt-10 rounded-t-[34px] pt-20 pb-16 md:pt-24 md:pb-20">
       <div className="section-shell">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start text-center lg:text-left">
           <div className="lg:col-span-4 flex flex-col items-center lg:items-start">

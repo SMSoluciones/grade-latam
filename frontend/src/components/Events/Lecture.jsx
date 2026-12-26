@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import artwork from "../../assets/EventLog.png";
 
 const Daniel = lazy(() => import("../Daniel"));
@@ -13,9 +13,14 @@ function BoardStrip({ x, y, width, height, source }) {
 }
 
 export default function Lecture() {
+  const [reduced] = useState(() => typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const hovered = useRef(false);
   const [ready, setReady] = useState(false);
   return (
-    <div role="img" aria-label="Daniel presenta un curso cardiometabólico ante cuatro estudiantes"
+    <div onMouseEnter={() => { hovered.current = true; }}
+      onMouseLeave={() => { hovered.current = false; }}
+      role="img" aria-label="Daniel presenta un curso cardiometabólico ante cuatro estudiantes"
       className="relative aspect-[717/504] w-full max-w-[340px] sm:max-w-[440px] md:max-w-[560px] lg:max-w-[620px] xl:max-w-[700px] drop-shadow-xl">
       {!ready ? <img src={artwork} alt="" className="absolute inset-0 w-full" /> : (
         <svg className="absolute inset-0 w-full" viewBox="0 0 717 504" aria-hidden="true">
@@ -30,7 +35,7 @@ export default function Lecture() {
         </svg>
       )}
       <Suspense fallback={null}>
-        <Daniel lecture onReady={setReady} />
+        {!reduced && <Daniel lecture hovered={hovered} onReady={setReady} />}
       </Suspense>
       {ready && (
         <svg className="absolute inset-0 w-full pointer-events-none" viewBox="0 0 717 504" aria-hidden="true">

@@ -9,10 +9,10 @@ import brainUrl from "../../assets/organs/brain.mesh?url";
 import liverUrl from "../../assets/organs/liver.mesh?url";
 
 const ORGAN_MODELS = [
-  { label: "Corazon", url: heartUrl, fitSize: 3.45, color: 0xc61f36 },
-  { label: "Kidney", url: kidneyUrl, fitSize: 3.25, color: 0x9a4f52 },
-  { label: "Brain", url: brainUrl, fitSize: 3.25, color: 0xe4b2ba },
-  { label: "Liver", url: liverUrl, fitSize: 3.25, color: 0x6e3e2e },
+  { label: "Corazon", url: heartUrl, fitSize: 3.45, color: 0xe7485e },
+  { label: "Kidney", url: kidneyUrl, fitSize: 3.25, color: 0xc66a86 },
+  { label: "Brain", url: brainUrl, fitSize: 3.25, color: 0xf2a7b8 },
+  { label: "Liver", url: liverUrl, fitSize: 3.25, color: 0xb96452 },
 ];
 
 const CAROUSEL_INTERVAL_MS = 3200;
@@ -32,35 +32,45 @@ const HeartThree = ({ progress, reduced }) => {
     camera.position.set(0, 0, 8.5);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.domElement.className = "block w-full h-full";
     container.appendChild(renderer.domElement);
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.05);
-    scene.add(ambientLight);
+    scene.add(new THREE.HemisphereLight(0xfff8f5, 0xd3c2ed, 1.45));
 
-    const keyLight = new THREE.DirectionalLight(0xffe7e6, 1.25);
-    keyLight.position.set(6, 7, 8);
+    const keyLight = new THREE.DirectionalLight(0xffeee3, 1.95);
+    keyLight.position.set(-5, 7, 6);
+    keyLight.castShadow = true;
+    const shadow = keyLight.shadow;
+    shadow.mapSize.set(1024, 1024);
+    Object.assign(shadow.camera, {
+      left: -3, right: 3, top: 3, bottom: -3, near: 6, far: 15,
+    });
+    shadow.camera.updateProjectionMatrix();
+    shadow.normalBias = 0.012;
+    shadow.radius = 4;
+    shadow.intensity = 0.8;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x77b5ff, 1.0);
-    rimLight.position.set(-8, 3, -7);
+    const rimLight = new THREE.DirectionalLight(0xbadfff, 1.65);
+    rimLight.position.set(6, 3, -5);
     scene.add(rimLight);
 
-    const material = new THREE.MeshPhysicalMaterial({
-      color: 0xd12b2f,
-      metalness: 0.08,
-      roughness: 0.24,
-      transparent: true,
-      opacity: 1,
-      clearcoat: 0.7,
-      clearcoatRoughness: 0.22,
-      sheen: 0.5,
-      sheenColor: new THREE.Color(0xffd8d5),
+    const material = new THREE.MeshStandardMaterial({
+      roughness: 0.68,
+      metalness: 0,
     });
+
+    const floorShadow = document.createElement("div");
+    floorShadow.className = "absolute inset-x-[21%] bottom-[5%] h-[10%] pointer-events-none";
+    floorShadow.style.background = "radial-gradient(ellipse, rgba(43, 26, 63, 0.24), transparent 70%)";
+    floorShadow.style.opacity = "0";
+    container.prepend(floorShadow);
 
     const group = new THREE.Group();
     group.position.x = 0;
@@ -116,6 +126,7 @@ const HeartThree = ({ progress, reduced }) => {
 
       if (!organMesh) {
         organMesh = new THREE.Mesh(geometry, material);
+        organMesh.castShadow = organMesh.receiveShadow = true;
         organMesh.rotation.x = -0.18;
         organMesh.rotation.z = 0.14;
         group.add(organMesh);
@@ -283,6 +294,9 @@ const HeartThree = ({ progress, reduced }) => {
       if (backdrop.group.visible) {
         entranceStart ??= elapsed;
         group.scale.setScalar(reduced ? 1 : entranceScale(elapsed - entranceStart, entranceDelay));
+        const size = group.scale.x * organMesh.scale.x;
+        floorShadow.style.opacity = String(Math.min(size, 1));
+        floorShadow.style.transform = `scale(${size})`;
         backdrop.update(elapsed, delta, pointerNormX, pointerNormY, progress.current);
       }
       renderer.render(scene, camera);
@@ -332,6 +346,8 @@ const HeartThree = ({ progress, reduced }) => {
         if (geometry) geometry.dispose();
       });
       backdrop.dispose();
+      floorShadow.remove();
+      keyLight.dispose();
       material.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
